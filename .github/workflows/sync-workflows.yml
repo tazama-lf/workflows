@@ -17,6 +17,7 @@ concurrency:
 
 jobs:
   Sync_All_Repos_Common_Workflows:
+    environment: protected
     if: github.actor != 'dependabot[bot]' && github.actor != 'dependabot-preview[bot]'
     runs-on: ubuntu-latest  # Use the latest Ubuntu runner for the job
     steps:

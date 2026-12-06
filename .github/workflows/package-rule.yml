@@ -74,6 +74,7 @@ on:
 
 jobs:
   automate-rule-executer:
+    environment: protected
     if: github.actor != 'dependabot[bot]' && github.actor != 'dependabot-preview[bot]'
     runs-on: ubuntu-latest
     env:
