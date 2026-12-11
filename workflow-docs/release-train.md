@@ -35,7 +35,7 @@ Prepares a library release PR from `dev` → `main`. Given a target stable versi
 
 1. `Validate version input` - rejects prerelease suffixes and non-`X.Y.Z` strings
 2. `actions/checkout@v4` - checks out `dev` branch (token: `GH_TOKEN_LIB`)
-3. `actions/setup-node@v4` - Node 20, GitHub Packages registry, `@tazama-lf` scope
+3. `actions/setup-node@v4` - Node from `inputs.node_version \|\| vars.NODE_VERSION \|\| '24'`, GitHub Packages registry, `@tazama-lf` scope
 4. `Add @frmscoe registry scope` - appends registry line to `~/.npmrc`
 5. `Resolve internal rc dependencies to stable` - iterates `dependencies`, `devDependencies`, `peerDependencies`; resolves pinned-rc and range-with-rc patterns; fails if `dist-tags.latest` is still a prerelease
 6. `Update version in package.json` - writes the workflow input version

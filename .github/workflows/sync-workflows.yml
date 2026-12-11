@@ -170,6 +170,10 @@ jobs:
 
           # Capture the workspace root so we can reference config-templates/ after cd-ing into each repo
           WORKFLOWS_ROOT="${GITHUB_WORKSPACE}"
+          # OPEN is "{{". Joined below so stamped callers keep the org-variable expression
+          # instead of this sync run baking in the current NODE_VERSION value.
+          OPEN="${{ '{{' }}"
+          NODE_EXPR='$'"${OPEN} vars.NODE_VERSION || '24' }}"
 
           # Accumulate PR results for the job summary
           CREATED_PRS=()
@@ -279,6 +283,7 @@ jobs:
                 '    with:' \
                 "      rule_number: \"${RULE_NUM}\"" \
                 '      rule_org: "tazama-lf"' \
+                "      node_version: ${NODE_EXPR}" \
                 '    secrets: inherit' \
                 > "$repo/.github/workflows/package-rule-rc.yml"
               # Stable caller stub
@@ -296,6 +301,7 @@ jobs:
                 '    with:' \
                 "      rule_number: \"${RULE_NUM}\"" \
                 '      rule_org: "tazama-lf"' \
+                "      node_version: ${NODE_EXPR}" \
                 '    secrets: inherit' \
                 > "$repo/.github/workflows/package-rule.yml"
               echo "Stamped caller stubs for rule-${RULE_NUM} (tazama-lf)"
@@ -412,6 +418,7 @@ jobs:
                   '    with:' \
                   "      rule_number: \"${RULE_NUM}\"" \
                   '      rule_org: "tazama-lf"' \
+                  "      node_version: ${NODE_EXPR}" \
                   '    secrets: inherit' \
                   > ".github/workflows/package-rule-rc.yml"
                 printf '%s\n' \
@@ -428,6 +435,7 @@ jobs:
                   '    with:' \
                   "      rule_number: \"${RULE_NUM}\"" \
                   '      rule_org: "tazama-lf"' \
+                  "      node_version: ${NODE_EXPR}" \
                   '    secrets: inherit' \
                   > ".github/workflows/package-rule.yml"
               fi
