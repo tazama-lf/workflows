@@ -46,8 +46,9 @@ This file is **not synced** to consumer repos - it stays in `tazama-lf/workflows
 
 1. `actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd` (v6.0.2)
 2. `actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f` (v6.3.0) - Node from `inputs.node_version \|\| vars.NODE_VERSION \|\| '24'`, npm cache, registry and scope
-3. `npm ci` (authenticated via `NODE_AUTH_TOKEN: secrets.GITHUB_TOKEN`)
-4. `npm run build`
+3. `node --version`
+4. `npm ci` (authenticated via `NODE_AUTH_TOKEN: secrets.GITHUB_TOKEN`)
+5. `npm run build`
 
 ### `lint` - check style
 
@@ -55,8 +56,9 @@ This file is **not synced** to consumer repos - it stays in `tazama-lf/workflows
 
 1. `actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd` (v6.0.2)
 2. `actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f` (v6.3.0)
-3. `npm ci` (authenticated via `NODE_AUTH_TOKEN: secrets.GITHUB_TOKEN`)
-4. `npm run lint`
+3. `node --version`
+4. `npm ci` (authenticated via `NODE_AUTH_TOKEN: secrets.GITHUB_TOKEN`)
+5. `npm run lint`
 
 ### `test` - check tests
 
@@ -64,8 +66,9 @@ This file is **not synced** to consumer repos - it stays in `tazama-lf/workflows
 
 1. `actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd` (v6.0.2)
 2. `actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f` (v6.3.0)
-3. `npm ci` (authenticated via `NODE_AUTH_TOKEN: secrets.GITHUB_TOKEN`)
-4. `npm test`
+3. `node --version`
+4. `npm ci` (authenticated via `NODE_AUTH_TOKEN: secrets.GITHUB_TOKEN`)
+5. `npm test`
 
 ---
 
