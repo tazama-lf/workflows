@@ -184,6 +184,7 @@ jobs:
           cp -r .github/workflows/* temp-workflows/
           rm temp-workflows/sync-workflows.yml  # Remove the sync-workflows.yml to avoid recursive syncing
           rm -f temp-workflows/node-ci.yml           # Reusable workflow: called by reference from node.js.yml stub; consumer repos don't need a local copy
+          rm -f temp-workflows/node-version-check.yml  # Canonical-only: fails this repo when setup-node pins a Node version
           rm -f temp-workflows/conventional-commits-ci.yml  # Reusable workflow: called by reference from conventional-commits.yml stub; consumer repos don't need a local copy
           rm -f temp-workflows/dco-check-ci.yml              # Reusable workflow: called by reference from dco-check.yml stub; consumer repos don't need a local copy
           rm -f temp-workflows/dependency-review-ci.yml      # Reusable workflow: called by reference from dependency-review.yml stub; consumer repos don't need a local copy
