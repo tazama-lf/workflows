@@ -41,7 +41,7 @@ Only runs for rc versions (e.g. `4.0.0-rc.3`). Stable-version dependency resolut
 2. `Read library package.json` - extracts `name` and `version` from the library's own `package.json`
 3. `Skip if not an rc version` - exits gracefully if the version does not contain `-rc.` (stable merges are handled by `release-train.yml`)
 4. `Set up Git signing` - configures SSH commit signing using `SSH_SIGNING_KEY`, same pattern as `sync-workflows.yml`
-5. `actions/setup-node@v6.3.0` - installs Node 20
+5. `actions/setup-node@v6.3.0` - installs Node from `inputs.node_version \|\| vars.NODE_VERSION \|\| '24'`
 6. `Fetch consumer catalog` - downloads `library-consumers.json` from `tazama-lf/workflows@dev` via the GitHub Contents API
 7. `Roll out to consumers` - for each consumer in the catalog:
    - Clones the consumer repo (`--depth=50`)

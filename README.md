@@ -80,7 +80,7 @@ The following checks run automatically on pull requests across all repo classes.
 | `codeql.yml` | GitHub CodeQL SAST security scan |
 | `njsscan.yml` | Node.js-specific security scan (semgrep rules) |
 | `dependency-review.yml` | Flags new dependencies with known CVEs or licence restrictions |
-| `node.js.yml` | Build, lint, and test on Node 22 LTS - caller stub; delegates to `node-ci.yml` (synced to all repos) |
+| `node.js.yml` | Build, lint, and test on the Node.js version from org variable `NODE_VERSION` (fallback 24) - caller stub; delegates to `node-ci.yml` (synced to all repos) |
 
 > Pre-commit tooling (local linting, formatting, commit-msg hooks) is developer-local and not managed here. See the project [contribution guide](https://github.com/tazama-lf/tazama-documentation) for local setup guidance.
 
@@ -265,8 +265,9 @@ Triggers shown are in the context of the **target repo** where each workflow is 
 | `milestone.yml` | Close a milestone and trigger `release.yml` | `workflow_dispatch` | All repos |
 | `njsscan.yml` | Caller stub: delegates njsscan security scanning to `njsscan-ci.yml` | `push: [dev,main]`, `pull_request: [dev,main]`, schedule | All repos |
 | `njsscan-ci.yml` | Reusable: njsscan Node.js security scan with SARIF upload; called by `njsscan.yml` | `workflow_call` | **Not synced** - stays in this repo; called at runtime via `@dev` ref |
-| `node-ci.yml` | Reusable: Node 22 LTS CI: build, lint, test | `workflow_call` | **Not synced** - stays in this repo; called at runtime via `@dev` ref |
-| `node.js.yml` | Caller stub: delegates Node 22 LTS CI to `node-ci.yml` | `push: [dev,main]`, `pull_request: [dev,main]` | All repos |
+| `node-ci.yml` | Reusable: build, lint, and test on org variable `NODE_VERSION` (fallback 24) | `workflow_call` | **Not synced** - stays in this repo; called at runtime via `@dev` ref |
+| `node.js.yml` | Caller stub: delegates Node.js CI to `node-ci.yml` | `push: [dev,main]`, `pull_request: [dev,main]` | All repos |
+| `node-version-check.yml` | Fails when `setup-node` in this repo pins a Node.js version or a `node_version` input has a default | `pull_request`, `push: [dev,main]` | **Not synced** - canonical-only |
 | `package-rule-rc.yml` | Reusable: build and push `:rc` Docker image for a rule processor | `workflow_call` | Not synced directly; caller stubs distributed to `RULE_REPOS` |
 | `package-rule.yml` | Reusable: build and push `:latest`/`:X.Y.Z` Docker images for a rule processor | `workflow_call` | Not synced directly; caller stubs distributed to `RULE_REPOS` |
 | `library-dependency-rollout.yml` | On rc version merge to `dev` in a library repo, update the exact version pin in every registered consumer's `package.json`, regenerate `package-lock.json`, and open (or update) a `dep/library-dependency-bump → dev` PR | `push: [dev]` (path: `package.json`), `workflow_dispatch` | `PUBLISH_REPOS` only |
@@ -446,11 +447,27 @@ Most workflow files pin external actions to commit SHAs for supply-chain securit
 
 ### Node.js version updates
 
-`node-ci.yml` is the single place to update the Node.js version. It is **not synced** to target repos - it stays in this repo and is called at runtime via `@dev` ref by the `node.js.yml` caller stub in every target repo. Bumping the version here takes effect immediately on the next workflow run in all repos without requiring any sync PR.
+CI, rule packaging, npm publish, and release preparation take the Node.js version from the organization variable `NODE_VERSION`. When that variable is unset, they fall back to `24`. A caller can pass `node_version` for one run. Do not put a default on the `node_version` input. GitHub applies a default before the expression runs, and `NODE_VERSION` is then never read.
 
-1. Update `node-version:` in all three jobs (`build`, `lint`, `test`) in `.github/workflows/node-ci.yml`.
-2. Update the step names (`Use Node.js XX`) to match.
-3. Open a PR to `dev` in this repo.
+`node-ci.yml` is not synced. Service, library, and rule repos call it at `@dev` through `node.js.yml`, so a change on `dev` is used on the next run. `package-rule-rc.yml` is also called at `@dev`. `package-rule.yml`, `publish.yml`, and `release-train.yml` are called at `@v1`. Publish and release-train callers already pass `vars.NODE_VERSION`. Stable rule callers do not, so `sync-workflows.yml` stamps `node_version: ${{ vars.NODE_VERSION || '24' }}` onto those stubs. `package-rule.yml@v1` does not need to move. `library-dependency-rollout.yml` is copied into library repos by sync. `frmscoe/workflows` is a separate mirror and is not updated by this repo's sync.
+
+Files that set the version:
+
+- `.github/workflows/node-ci.yml`
+- `.github/workflows/package-rule-rc.yml`
+- `.github/workflows/package-rule.yml`
+- `.github/workflows/publish.yml`
+- `.github/workflows/release-train.yml`
+- `.github/workflows/library-dependency-rollout.yml`
+- the rule caller stamp in `.github/workflows/sync-workflows.yml`
+
+`scripts/check-node-version.py` (run by `node-version-check.yml`) fails this repo when any `actions/setup-node` step uses a different value, or when a `node_version` input has a non-empty default.
+
+To change the version the fleet runs:
+
+1. Set `NODE_VERSION` in the tazama-lf organization and in the frmscoe organization. That is the cutover. Merging the expression while the variable is still `22` does not change which Node.js version runs.
+2. Keep the same expression in the files above, in this repo and in `frmscoe/workflows`.
+3. Merge the sync PRs that stamp `node_version` onto rule `package-rule.yml` callers, and the sync PRs that copy `library-dependency-rollout.yml` into library repos.
 
 ### gh CLI version
 

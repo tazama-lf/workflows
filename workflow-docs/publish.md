@@ -36,7 +36,7 @@ Publishes a Node.js package to GitHub Packages (`@tazama-lf` scope). Prerelease 
 **Steps:**
 
 1. `actions/checkout@v4` - checks out source (token: `GH_TOKEN_LIB`)
-2. `actions/setup-node@v4` - Node 20, GitHub Packages registry, `@tazama-lf` scope
+2. `actions/setup-node@v4` - Node from `inputs.node_version \|\| vars.NODE_VERSION \|\| '24'`, GitHub Packages registry, `@tazama-lf` scope
 3. `Set up npm authentication` - appends `_authToken` to `~/.npmrc`
 4. `npm ci` - installs dependencies
 5. `npm run build` - compiles package
