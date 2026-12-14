@@ -118,6 +118,8 @@ jobs:
             rule-studio-devtestops
             biar
             tazama-demo
+            mojaloop-subscriber
+            mojaloop-ppa
           SPECIFIC_FILES: dockerhub-image-build.yml dockerhub-image-build-rc.yml  # Canonical single-image Docker workflows: only for repos that build a single Docker image (i.e. not in SPECIFIC_REPOS)
           SPECIFIC_REPOS: |  # Repos excluded from the canonical single-image Docker workflows (SPECIFIC_FILES): either build no Docker image, build via stamped dual caller stubs (connection-studio, rule-studio - see DUAL_REPOS), or own bespoke multi workflows committed directly (biar, case-management-system)
             relay-service
