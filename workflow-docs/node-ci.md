@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Reusable Node.js CI pipeline with three parallel jobs - build, lint, and test - running against Node.js 20. Contains all CI logic for Node.js consumer repos. Called by the [`node.js.yml`](nodejs.md) caller stub which is synced to all consumer repos.
+Reusable Node.js CI pipeline with three parallel jobs - build, lint, and test. The Node.js version is `inputs.node_version`, then the `NODE_VERSION` org variable, then 24. Contains all CI logic for Node.js consumer repos. Called by the [`node.js.yml`](nodejs.md) caller stub which is synced to all consumer repos.
 
 This file is **not synced** to consumer repos - it stays in `tazama-lf/workflows` and is referenced by the stub at runtime via `uses: tazama-lf/workflows/.github/workflows/node-ci.yml@dev`.
 
@@ -21,7 +21,7 @@ This file is **not synced** to consumer repos - it stays in `tazama-lf/workflows
 | Property | Value |
 |----------|-------|
 | Runner | `ubuntu-latest` |
-| Node version | `20` |
+| Node version | `inputs.node_version \|\| vars.NODE_VERSION \|\| '24'` |
 | Typical duration | ~2-5 min |
 | Concurrency | none |
 | Permissions | `contents: read` |
@@ -45,9 +45,10 @@ This file is **not synced** to consumer repos - it stays in `tazama-lf/workflows
 **Condition:** `github.actor != 'dependabot[bot]' && github.actor != 'dependabot-preview[bot]'`
 
 1. `actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd` (v6.0.2)
-2. `actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f` (v6.3.0) - Node 20, npm cache, registry and scope
-3. `npm ci` (authenticated via `NODE_AUTH_TOKEN: secrets.GITHUB_TOKEN`)
-4. `npm run build`
+2. `actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f` (v6.3.0) - Node from `inputs.node_version \|\| vars.NODE_VERSION \|\| '24'`, npm cache, registry and scope
+3. `node --version`
+4. `npm ci` (authenticated via `NODE_AUTH_TOKEN: secrets.GITHUB_TOKEN`)
+5. `npm run build`
 
 ### `lint` - check style
 
@@ -55,8 +56,9 @@ This file is **not synced** to consumer repos - it stays in `tazama-lf/workflows
 
 1. `actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd` (v6.0.2)
 2. `actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f` (v6.3.0)
-3. `npm ci` (authenticated via `NODE_AUTH_TOKEN: secrets.GITHUB_TOKEN`)
-4. `npm run lint`
+3. `node --version`
+4. `npm ci` (authenticated via `NODE_AUTH_TOKEN: secrets.GITHUB_TOKEN`)
+5. `npm run lint`
 
 ### `test` - check tests
 
@@ -64,8 +66,9 @@ This file is **not synced** to consumer repos - it stays in `tazama-lf/workflows
 
 1. `actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd` (v6.0.2)
 2. `actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f` (v6.3.0)
-3. `npm ci` (authenticated via `NODE_AUTH_TOKEN: secrets.GITHUB_TOKEN`)
-4. `npm test`
+3. `node --version`
+4. `npm ci` (authenticated via `NODE_AUTH_TOKEN: secrets.GITHUB_TOKEN`)
+5. `npm test`
 
 ---
 

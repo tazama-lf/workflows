@@ -49,7 +49,6 @@ on:
       node_version:
         required: false
         type: string
-        default: "22"
       internal_scopes_regex:
         required: false
         type: string
@@ -91,7 +90,6 @@ on:
         default: "@frmscoe"
       node_version:
         required: false
-        default: "22"
       internal_scopes_regex:
         required: false
         default: "^@(tazama-lf|frmscoe)/"
@@ -133,7 +131,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
-          node-version: ${{ inputs.node_version || vars.NODE_VERSION || '22' }}
+          node-version: ${{ inputs.node_version || vars.NODE_VERSION || '24' }}
           registry-url: 'https://npm.pkg.github.com/'
           scope: ${{ inputs.package_scope || vars.PACKAGE_SCOPE || '@frmscoe' }}
 

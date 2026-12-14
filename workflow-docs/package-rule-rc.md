@@ -44,7 +44,7 @@ Called from a caller stub `package-rule-rc.yml` in each rule repo rather than be
 **Steps:**
 
 1. `actions/checkout` - checks out the rule repo at the triggering ref (`dev` for a push to `dev` or a `workflow_dispatch` on `dev`)
-2. `actions/setup-node@v4` - Node 22
+2. `actions/setup-node@v4` - Node from `inputs.node_version \|\| vars.NODE_VERSION \|\| '24'`
 3. `Read rule version from package.json` - reads `version`; fails if version is NOT a prerelease (`-` suffix required - guards against RC build running on a stable version)
 4. `Clone Rule Executer repository (dev branch)` - clones `tazama-lf/rule-executer@dev`
 5. `Prepare rule-executer-<N>` - copies cloned directory
